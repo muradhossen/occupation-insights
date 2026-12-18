@@ -1,10 +1,10 @@
 # Decisions and specification: Occupation Insights
 
-**Last updated:** 2026-12-15. **Applies to:** Phase 1, CV-to-occupation matcher.
+**Last updated:** 2026-12-18. **Applies to:** Phase 1, CV-to-occupation matcher.
 
 ## How to use this file
 
-- This is the working reference for the project. It condenses BRD v0.3, PRD v0.2, FRD v0.1 and SRD v0.1, so you do not need to open the `.docx` files.
+- This is the working reference for the project. It condenses BRD v0.3, PRD v0.3, FRD v0.2 and SRD v0.2, so you do not need to open the `.docx` files.
 - **If this file and a `.docx` file or `CLAUDE.md` differ, this file wins.** Known differences are in section 14.
 - `roadmap.md` holds the order of work and current status. `learning-log.md` holds concepts and lessons.
 - IDs (BR, F, NFR, RL, MSG, SR) are the same as in the `.docx` files. Cite them in code, tests and commits.
@@ -26,7 +26,7 @@ Occupation Insights reads an English CV and recommends matching O\*NET occupatio
 |---|---|---|---|
 | F-101 | CV submission | Must | PDF, DOCX, TXT or pasted text. Limits in section 8. Clear message for each failure. |
 | F-102 | Work statement review | Must | User sees, edits, removes, adds and relabels statements before matching. Original wording is kept. |
-| F-103 | Ranked results | Must | Up to 10 occupations with F, band, C with "X of N Core tasks", P, Job Zone and a template-based reason line. |
+| F-103 | Ranked results | Must | Up to 5 occupations, highest Fit score first, each with its Fit score S (0 to 100), C with "X of N Core tasks", P, Job Zone and a template-based reason line. No High, Medium or Low band. |
 | F-104 | Match evidence | Must | Every assignment with statement, task, importance, path and m; unmatched Core tasks; unscored evidence; calculation view. |
 | F-105 | Technology gap | Must | In Demand and Hot Technology items, mentioned or not mentioned. Never affects scores. |
 | F-106 | Skills gap | Should | Three lists: directly evidenced, associated, not evidenced. Never affects scores. |
@@ -97,14 +97,17 @@ m = max(DirectScore, α × DWAScore)     α < 1
 C = Σ(w × q × m) over Pass 1 assignments / Σw over all rated Core tasks
 P = Σ(q × m) over Pass 1 assignments     / Σq over statements counted in P
 F = 100 × 2PC / (P + C)                    F = 0 when P + C = 0
+S = min(100, 100 × F / F_REF)              S is the Fit score shown to the user
 ```
 
 - **C, Task Coverage:** how much of the occupation's core work the CV shows.
 - **P, Evidence Alignment:** how much of the person's evidence belongs to this occupation. P = 0 if Σq is 0.
-- **F, Overall Fit:** the harmonic mean of C and P, from 0 to 100.
+- **F, Raw Fit:** the harmonic mean of C and P. Internal: it decides the order. Its 100 means every Core task proven and every statement relevant, which almost no CV reaches.
+- **S, Fit score:** F placed on a 0 to 100 scale that people can read. 100 means "as strong as a very good CV for its own occupation". Users see S, not F, except in the calculation view.
+- **F_REF, reference Raw Fit:** one number for all occupations and all users, so S never changes the order. See "Fit score scale" below.
 - **w** is O\*NET importance (IM). Never combine it with relevance (RT) or frequency (FT).
 
-**Statements counted in P (RL-18, changed by DEC-01 and DEC-02).** Start with all eligible statements, then leave out, for this occupation:
+**Statements counted in P (FRD RL-18a, from DEC-01 and DEC-02).** Start with all eligible statements, then leave out, for this occupation:
 
 1. Supervisory statements, if the occupation has no supervisory Core task.
 2. Statements not assigned in Pass 1 that have a Verified match to one of its rated Core tasks. That task is already taken, so this is repeated experience.
@@ -113,12 +116,33 @@ All other eligible statements stay in, including those that match nothing or onl
 
 | ID | Rule |
 |---|---|
-| RL-19 | Do not round during calculation. Show F as a whole number, half up. The calculation view shows C and P to three decimals. |
-| RL-20 | Bands use the displayed F. High: F ≥ F_HIGH and X ≥ X_MIN. Medium: F ≥ F_MEDIUM and not High. Low: F ≥ F_SHOW. |
-| RL-21 | F ≥ F_HIGH with X < X_MIN is Medium, and the result says why. |
-| RL-22 | Order: unrounded F, then C, then O\*NET-SOC code. |
-| RL-23 | "No strong match" if no occupation has X ≥ 1 and F ≥ F_SHOW. Occupations below F_SHOW are never listed. |
-| RL-24 | Only the 910 occupations with a rated Core task can be ranked. |
+| RL-19 | Do not round during calculation. Show S as a whole number, half up. The calculation view shows C and P to three decimals, F to one decimal, and F_REF. |
+| RL-20 | Removed by DEC-19 (bands). |
+| RL-21 | Removed by DEC-19 (bands). |
+| RL-22 | Order: unrounded F, then C, then O\*NET-SOC code. Never order by S, because S is capped at 100. |
+| RL-23 | List an occupation only if F ≥ F_SHOW and X ≥ X_MIN. Show the first MAX_RESULTS. Show fewer if fewer qualify, and "No strong match" (MSG-09) if none do. Never fill the list. |
+| RL-24 | Score all 910 occupations that have a rated Core task. The others are "not scored", never 0. |
+
+### Fit score scale (DEC-20, DEC-21)
+
+**Stage 1, fixed reference (use now).** F_REF is the Raw Fit that a very good CV gets for its own occupation.
+
+1. On the Dataset B calibration split, calculate F for each CV with its real occupation.
+2. Set F_REF to the 90th percentile of those values. The percentile is a starting proposal, not a validated choice.
+3. Freeze F_REF in the scoring version. Calculate it again whenever the matcher, α, the q weights or the formulas change, because F changes with them.
+4. Until F_REF is set, show F and call it "provisional raw score". Do not present it as S.
+
+Example only, with an invented F_REF of 70: F 45.7 → S 65; F 80 → S 100.
+
+**Stage 2, learned from human ratings (later).** Replace the fixed reference with a curve fitted to people's ratings of CV and occupation pairs.
+
+- The curve must never fall as F rises, so the order stays the same and the score stays explainable.
+- Ratings come from Dataset B labelling. F-110 feedback cannot be used: it does not store the score and covers only the occupations shown.
+- Change to stage 2 only if it predicts held-out ratings better than stage 1 under DEC-14, and the raters agree well enough (DEC-15). The number of ratings needed is open (SQ-4).
+
+**Not allowed:** dividing by the user's own top score, or showing a percentile. Both give someone a score near 100 even when nothing fits.
+
+**Limit:** the scale only changes how the number reads. It cannot correct a wrong order; that needs better matching.
 
 ### Worked example (use as the first scoring test)
 
@@ -137,8 +161,8 @@ Software Developers, 15-1252.00. Task data is real; statements, scores and α = 
 - Task 21664 used the DWA path: max(0.52, 0.85 × 0.80) = 0.68.
 - Σw = 40.13. X = 6, N = 11.
 - The Supervisory statement is left out of P, because Software Developers has no supervisory Core task. The other three unassigned statements have no Verified Core match, so they stay in. Σq = 8 × 1.00 + 0.70 = 8.70.
-- **C = 0.416, P = 0.508, F = 45.7, shown as 46.**
-- The FRD and prototype show 44, because they use the earlier rule with Σq = 9.50.
+- **C = 0.416, P = 0.508, F = 45.7.** S needs F_REF; with the invented F_REF of 70 it would be 65.
+- The FRD v0.2 and the prototype give the same result.
 
 ## 7. Gap analyses
 
@@ -160,15 +184,17 @@ Software Developers, 15-1252.00. Task data is real; statements, scores and α = 
 | MIN_TEXT_CHARS | 200 | Decided |
 | MAX_STATEMENTS | 60 | Decided |
 | SESSION_TIMEOUT | 30 minutes | Decided |
-| MAX_RESULTS | 10 | Decided |
+| MAX_RESULTS | 5 | Decided (DEC-22) |
 | TECH_INITIAL | 15 | Decided |
 | SKILL_MIN_IM | 3.00 | Decided |
 | RATE_LIMIT | 5 analyses per visitor per hour | Decided |
 | q weights | 1.00 / 0.70 / 0.80 | Decided, initial; test each at ±0.10 |
 | α, T_VERIFIED, T_WEAK | Not set | Calibrate on Dataset A |
-| X_MIN, F_HIGH, F_MEDIUM, F_SHOW | Not set | Calibrate on Dataset B |
+| F_REF | Not set | Set on Dataset B by the steps in section 6 |
+| F_SHOW (lowest Raw Fit that is listed) | Not set | Calibrate on Dataset B |
+| X_MIN (fewest matched Core tasks to be listed) | Not set, at least 1 | Calibrate on Dataset B |
 
-**Do not invent the missing values.** The prototype's figures (α 0.85, X_MIN 5, bands at 40 and 25) are placeholders.
+**Do not invent the missing values.** The prototype's figures (α 0.85, F_REF 70, F_SHOW 10, X_MIN 2) are placeholders. An earlier X_MIN of 5 was for the removed High band and must not be carried over.
 
 All parameters, calibration files and maintained lists form one **scoring version**, kept in versioned files, never fixed in code, and shown with results.
 
@@ -216,9 +242,9 @@ Location: `data/raw/onet_31.0` (Excel files). `data/` is in `.gitignore`, so a f
 | | Dataset A: statement to task | Dataset B: CV to occupation |
 |---|---|---|
 | Size | About 200 labelled pairs to start | At least 50 CVs for release; start with 30 |
-| Labels | Relevant or not, plus evidence type | Real occupation, plus all relevant occupations |
+| Labels | Relevant or not, plus evidence type | Real occupation, all relevant occupations, and a suitability rating per pair (for stage 2) |
 | Measures | Recall@10, task match precision, calibration | Top-5 accuracy, Precision@K, NDCG@K |
-| Sets | α, T_VERIFIED, T_WEAK | X_MIN and the band thresholds; check of DEC-01 and DEC-02 |
+| Sets | α, T_VERIFIED, T_WEAK | F_REF, F_SHOW and X_MIN; check of DEC-01 and DEC-02 |
 
 **Rules for the data:**
 
@@ -226,6 +252,7 @@ Location: `data/raw/onet_31.0` (Excel files). `data/` is in `.gitignore`, so a f
 - Write labelling guidelines first. A second person labels at least 20%. If Cohen's kappa is below 0.60, revise the guidelines and relabel.
 - Split by candidate into calibration, validation and test. Use the test set once per release.
 - Real CVs need written consent, have personal details removed, are used only in the test set and never enter the public repository. Never collect CVs from the web without consent.
+- Any CV used to debug or tune the method can no longer be in the test set.
 - Measure extraction separately: statements found, statements wrongly created, correct evidence types.
 - One command runs the evaluation and writes a dated report with versions, sizes, metrics, 95% intervals and the worst errors by cause.
 
@@ -273,21 +300,25 @@ Other messages say what happened and what to do next:
 
 | ID | Test |
 |---|---|
-| AT-01 | The worked example gives X 6, N 11, C 0.416, P 0.508, F 46. |
+| AT-01 | The worked example gives X 6, N 11, C 0.416, P 0.508, F 45.7. |
 | AT-02 | The same statements matched twice give identical results. |
 | AT-03 | A matches tasks 1 (0.90) and 2 (0.85); B matches only task 1 (0.80); equal w and q. Result: A→2, B→1, total 1.65. |
 | AT-04 | A statement that reaches a task by both paths gives one assignment. |
 | AT-05 | "Supervised testers" never matches task 21669. |
 | AT-06 | Only Unverified statements: matching is disabled. |
 | AT-07 | A statement that matches only a Supplemental task leaves X and C unchanged. |
-| AT-08 | F above F_HIGH with X one below X_MIN is Medium, with the reason. |
+| AT-08 | An occupation with F above F_SHOW and X one below X_MIN is not listed. |
 | AT-09 | CVs that differ only in personal details give identical results. |
 | AT-10 | "Go to market strategy" does not count as Go. |
 | AT-11 | Python only in the skills section counts as mentioned and changes no score. |
-| AT-12 | Nothing reaches F_SHOW: MSG-09 and no list. |
+| AT-12 | Nothing reaches both F_SHOW and X_MIN: MSG-09 and no list. |
 | AT-13 | After a timeout, no CV data can be opened. |
 | AT-14 | Adding a Supervisory statement does not change F for an occupation with no supervisory Core task (DEC-01). |
 | AT-15 | Adding a statement that loses its only Verified Core task to a stronger one does not change F (DEC-02). |
+| AT-16 | With a test F_REF of 70, F 45.7 gives S 65 and F 80 gives S 100. |
+| AT-17 | Two occupations with F 75 and F 80 both show S 100, and the one with F 80 comes first. |
+| AT-18 | Changing F_REF changes S but never the order or which occupations are listed. |
+| AT-19 | If only two occupations qualify, exactly two are listed. |
 
 ## 13. Decision log
 
@@ -295,7 +326,7 @@ Other messages say what happened and what to do next:
 |---|---|---|---|
 | DEC-01 | 2026-12-15 | Leave Supervisory statements out of P for occupations with no supervisory Core task (FQ-1). | Otherwise leading people lowers Fit for a technical role. Compare with the old rule on Dataset B. |
 | DEC-02 | 2026-12-15 | Leave repeated experience out of P (FQ-2; exact rule in section 6). | Otherwise doing similar work in a second job lowers Fit. Compare with the old rule on Dataset B. |
-| DEC-03 | 2026-12-15 | Occupations with fewer than X_MIN Core tasks cannot be High in v1 (FQ-3). | Too little evidence for a strong claim. Review after calibration. |
+| DEC-03 | 2026-12-15 | **Replaced by DEC-19 and DEC-22.** Occupations with fewer than X_MIN Core tasks cannot be High in v1 (FQ-3). | Too little evidence for a strong claim. Review after calibration. |
 | DEC-04 | 2026-12-15 | Performed and Assisted statements may match supervisory tasks in v1 (FQ-4). | Simple. Check such cases when labelling Dataset A. |
 | DEC-05 | 2026-12-15 | Pass 1 maximises w × q × m (FD-1). | Gives each occupation its highest possible C. |
 | DEC-06 | 2026-12-15 | Round m to two decimals before use (FD-2). | Users can recompute the scores exactly. |
@@ -310,19 +341,18 @@ Other messages say what happened and what to do next:
 | DEC-15 | 2026-12-15 | Kappa below 0.60 means revise the guidelines (SD-5). | If people disagree, a model cannot be judged fairly. |
 | DEC-16 | 2026-12-15 | Use at least 50 CVs for release, with real CVs in the test set only. | Satisfies the BRD, PRD and SRD, which differed. |
 | DEC-17 | 2026-12-15 | Match to tasks first, with DWAs as a second path. | DWA-only evidence did not show why an occupation was recommended. |
+| DEC-19 | 2026-12-16 | Remove the High, Medium and Low bands. Show only the Fit score. | "High" beside 48 confused the first reader, and the cut-offs had no data behind them. |
+| DEC-20 | 2026-12-16 | Show S, a 0 to 100 Fit score against one fixed reference F_REF. Order by Raw Fit F. | Raw Fit's 100 is almost unreachable, so good matches looked weak. One reference for everyone keeps the order and gives 100 a clear meaning. |
+| DEC-21 | 2026-12-16 | Later, replace the fixed reference with a curve learned from human ratings, once there are enough. | It ties the number to people's judgement, but needs many rated pairs. |
+| DEC-22 | 2026-12-16 | Score all rankable occupations and list up to 5 that pass F_SHOW and X_MIN. Replaces PD-2 (up to 10). | Users need a few good suggestions, not a filled list. |
+| DEC-23 | 2026-12-16 | "Recommended" means closest to work already shown in the CV. Next-step jobs stay in Phase 2, as a separate list. | Mixing both meanings in one score would make it hard to explain. |
 | DEC-18 | 2026-12-11 | Global English-speaking audience, English CVs only, non-commercial, CVs never stored, monthly cost cap (OQ-1 to OQ-5). | Keeps scope, privacy burden and cost small. |
 
-**PRD defaults in use:** review before matching (PD-1), up to 10 results (PD-2), show F with band, X/N and notice (PD-3), no accounts (PD-4), file limits (PD-5), minimal feedback data (PD-6), command line or notebook for R0 (PD-7), q weights (PD-8), tie-break order (PD-9).
+**PRD defaults in use:** review before matching (PD-1), up to 5 results (PD-2), show S with X/N and notice, no bands (PD-3), no accounts (PD-4), file limits (PD-5), minimal feedback data (PD-6), command line or notebook for R0 (PD-7), q weights (PD-8), tie-break order (PD-9), fixed-reference Fit score (PD-10), recommended means closest to past work (PD-11).
 
 ## 14. Differences from other files
 
-| Other file | It says | Use instead |
-|---|---|---|
-| PRD Appendix A.5, FRD RL-18 | P divides by all eligible statements | Section 6 (DEC-01, DEC-02) |
-| FRD Appendix A, AT-01, prototype | P = 0.465, F = 44 | P = 0.508, F = 46 |
-| FRD and SRD | FQ-1 to FQ-4, FD and SD items are open or to confirm | Decided in section 13 |
-| PRD and SRD | Dataset B is 30 to 50 CVs | At least 50 for release (DEC-16) |
-| `CLAUDE.md`, section 3 | Statements are matched to DWAs | Tasks first, DWAs as a second path (DEC-17) |
+None known. On 2026-12-18 the PRD (v0.3), FRD (v0.2), SRD (v0.2), the prototype and the CV calculation page were updated to the decisions above. The BRD (v0.3) needed no change. If a difference appears, record it here.
 
 ## 15. Open questions
 
@@ -331,4 +361,5 @@ Other messages say what happened and what to do next:
 | PQ-1 | What is the monthly cost cap? | R1 |
 | SQ-1 | Who is the second labeller? | Before labelling Dataset A |
 | SQ-2 | How is session data kept only in memory if several server processes run? | Software design |
+| SQ-4 | What rating scale do labellers use, and how many rated pairs are enough to try stage 2? | Before labelling Dataset B |
 | SQ-3 | Architecture, libraries, models, hosting and rating storage | Software design |

@@ -1,6 +1,6 @@
 # Roadmap: Occupation Insights
 
-**Last updated:** 2026-12-15. Rules, formulas and parameters are in `decisions.md`.
+**Last updated:** 2026-12-18. Rules, formulas and parameters are in `decisions.md`.
 
 ## Current status
 
@@ -10,8 +10,10 @@
 
 | Item | Status |
 |---|---|
-| BRD v0.3, PRD v0.2, FRD v0.1, SRD v0.1 | Drafts written |
-| Clickable prototype with invented data | Done; uses the older P formula |
+| BRD v0.3, PRD v0.3, FRD v0.2, SRD v0.2 | Drafts written; match `decisions.md` as of 2026-12-18 |
+| Clickable prototype with invented data | Done; matches `decisions.md` as of 2026-12-16 |
+| Trial calculation on one real CV (local page in `data/`, not in git) | Done; for learning only, sets no parameter. Matches `decisions.md` as of 2026-12-16. |
+| Fit score design | Decided: 0 to 100 against a fixed reference, no bands (DEC-19 to DEC-23). F_REF not set. |
 | Software design | Not started |
 | Code, datasets, evaluation | Not started |
 
@@ -30,7 +32,7 @@ Goal: prove the matching works, using a command line or notebook.
 | Step | Work | Done when |
 |---|---|---|
 | ☐ 1 | Load and check O\*NET files | Row counts match `decisions.md` section 9, links are valid, a missing column stops the program |
-| ☐ 2 | Assignment and scoring, with m values typed by hand | AT-01, 03, 04, 07, 08, 14 and 15 pass; assignment agrees with exhaustive search on small random cases |
+| ☐ 2 | Assignment and scoring, with m values typed by hand | AT-01, 03, 04, 07, 08 and 14 to 19 pass; assignment agrees with exhaustive search on small random cases |
 | ☐ 3 | Supervisory task flags | The 1,641 candidate tasks are checked and AT-05 passes |
 | ☐ 4 | BM25 search over tasks and DWA names | Any statement returns ranked tasks, with scores for every task of an occupation |
 | ☐ 5 | Labelling guidelines | Hard cases are covered, for example "is mentoring supervising?" |
@@ -40,13 +42,15 @@ Goal: prove the matching works, using a command line or notebook.
 | ☐ 9 | Try a cross-encoder, only if ordering close candidates is the main error | Kept, rejected or skipped, with the reason |
 | ☐ 10 | Calibrate m; set α, T_VERIFIED and T_WEAK | Frozen as a scoring version |
 | ☐ 11 | Rule-based CV reading and statement extraction | Extraction measured separately |
-| ☐ 12 | Dataset B, starting with 30 synthetic CVs | Split by candidate; relevant occupations labelled |
-| ☐ 13 | Set the band thresholds; compare the old and new P; test q at ±0.10 | DEC-01 and DEC-02 confirmed or replaced; thresholds frozen |
+| ☐ 12 | Dataset B, starting with 30 synthetic CVs | Split by candidate; relevant occupations labelled; suitability ratings collected on the scale chosen in SQ-4 |
+| ☐ 13 | Set F_SHOW and X_MIN; compare the old and new P; test q at ±0.10 | DEC-01 and DEC-02 confirmed or replaced; then F_REF is set from the final formula (`decisions.md` section 6) and all are frozen |
 | ☐ 14 | One-command evaluation report | The report runs and R0 results are added to `decisions.md` |
 
 **Notes**
 
 - Step 2 comes before any search work because it needs no model and has known correct answers.
+- Matching quality (steps 4 to 10) matters more than the score scale. In the one-CV trial, clearly wrong occupations ranked high with automatic matching, and no scale can fix that.
+- Set F_REF last in step 13. Any change to matching or formulas changes Raw Fit and makes an older F_REF wrong.
 - Steps 8 and 6 overlap: an embedding model is needed to collect pairs for Dataset A before it is judged in step 8.
 - Write a short software design before step 1 if the folder responsibilities in `src/matcher` are unclear.
 
@@ -56,8 +60,8 @@ Goal: 10 to 20 invited users, through a web interface. F-101 to F-105, F-109 and
 
 - ☐ Settle the design questions (SQ-2, SQ-3) and the cost cap (PQ-1).
 - ☐ Build CV submission, review, results, evidence and technology gap screens.
-- ☐ Update the prototype or build directly with the new P formula.
-- ☐ Test the score display with 3 or 4 people: do they read 46 as a failed test?
+- ☑ Update the prototype with the new P formula, the Fit score S, no bands and up to 5 results (2026-12-16).
+- ☐ Test the score display with 3 or 4 people: do they understand what 65 out of 100 means, and that it is not a chance of being hired?
 - ☐ Pass the privacy marker test, changed-details fairness test, unsafe-file test and CV-instruction test.
 - ☐ Meet the time targets (NFR-01).
 - ☐ Collect feedback.
@@ -70,6 +74,14 @@ Goal: 10 to 20 invited users, through a web interface. F-101 to F-105, F-109 and
 - ☐ Accessibility (WCAG 2.2 AA) and browser checks pass.
 - ☐ O\*NET attribution wording is confirmed.
 - ☐ All Must-have features are accepted. F-106, F-107 and F-108 are included if ready.
+
+## After R2: learned Fit score (stage 2)
+
+- ☐ Enough rated CV and occupation pairs are collected (SQ-4).
+- ☐ Fit a curve from Raw Fit to human rating that never falls.
+- ☐ Compare with the fixed reference on held-out CVs. Switch only if DEC-14 is met (DEC-21).
+
+It can start earlier if enough ratings exist.
 
 ## Later phases (do not start)
 
@@ -84,7 +96,8 @@ Goal: 10 to 20 invited users, through a web interface. F-101 to F-105, F-109 and
 |---|---|
 | Labelling takes longer than building | Start with 200 pairs; write guidelines first |
 | Small datasets give unclear results | Report intervals; act only on large differences |
-| Users misread the score | Band, X of N and MSG-11 always shown; test in R1 |
+| Users misread the score | X of N and MSG-11 always shown; explain what 100 means; test in R1 |
+| F_REF comes from too few or unrealistic CVs | Report its interval; check it on consented real CVs; set it again when Dataset B grows |
 | Scope grows | New ideas go in the list below |
 
 ## Ideas for later

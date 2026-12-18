@@ -83,11 +83,26 @@ I am following these resources:
 **Dataset:**
 [O*NET 31.0 Database](https://www.onetcenter.org/dictionary/31.0/excel/)
 
+### Project Knowledge Files
+
+Read these before giving project advice. You do not need to open the `.docx` files in `docs/`.
+
+| File | Read it for |
+|---|---|
+| `docs/decisions.md` | Requirements, rules, formulas, parameters, tests and the decision log |
+| `docs/roadmap.md` | Current status, the next step and the order of work |
+| `docs/learning-log.md` | Lessons so far and concepts I am learning |
+
+- `docs/decisions.md` overrides the `.docx` files, the prototype and the summary in this file.
+- Do not invent values for parameters marked "Not set".
+- Never commit real CVs or text from them.
+- Follow Section 4 when I ask for work on these files: change them only with my permission.
+
 ### Project Description
 
 I am building a **CV-to-Occupation Matcher**.
 
-The application will analyze a user's CV, identify relevant work experience, match that experience to occupational activities, and recommend suitable occupations.
+The application will analyze a user's CV, identify relevant work experience, match that experience to O*NET tasks, and recommend the occupations closest to the work shown in the CV.
 
 The project is intended to help me develop practical AI engineering skills.
 
@@ -97,11 +112,12 @@ The application should:
 
 1. Accept a user's CV.
 2. Extract relevant work experience statements.
-3. Match those statements to O*NET Detailed Work Activities (DWAs).
-4. Identify occupations associated with relevant DWAs.
-5. Rank occupations based on evidence extracted from the CV.
-6. Identify relevant technologies not evidenced in the CV.
-7. Provide explainable recommendations with grounded O*NET citations.
+3. Let the user review and correct those statements before matching.
+4. Match the statements to O*NET tasks first, with Detailed Work Activities (DWAs) as a second path to a task.
+5. Score every occupation that has rated Core tasks, and rank them by the evidence in the CV.
+6. Show up to 5 recommended occupations, each with a Fit score from 0 to 100. Never present the score as a chance of being hired.
+7. Identify relevant technologies not evidenced in the CV.
+8. Provide explainable recommendations with grounded O*NET citations.
 
 ### Technical Learning Objectives
 

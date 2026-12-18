@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1040" viewBox="0 0 1400 1040" role="img" aria-labelledby="t d">
+<title id="t">How an occupation gets its rank and Fit score</title>
+<desc id="d">Work statements are matched to O*NET tasks, assigned one to one to Core tasks, combined into Task Coverage C and Evidence Alignment P, then into Raw Fit F, which sets the order. Occupations that pass F_SHOW and X_MIN are listed, top 5, each with Fit score S = min(100, 100 x F / F_REF).</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7b2cbf"/></marker></defs>
+<rect width="1400" height="1040" fill="#faf9fb"/>
+<text x="40" y="52" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#1d1a22">How an occupation gets its rank and Fit score</text>
+<text x="40" y="80" font-family="Segoe UI, Arial, sans-serif" font-size="15.5" fill="#4f4859">Calculated separately for every occupation. Shaded lines follow one worked example: Software Developers (15-1252.00).</text>
+<rect x="40" y="110" width="420" height="260" rx="16" fill="#ffffff" stroke="#d6cce3" stroke-width="1.5"/>
+<circle cx="74" cy="144" r="15" fill="#7b2cbf"/>
+<text x="74" y="149.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">1</text>
+<text x="100" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#1d1a22">Work statements</text>
+<text x="62" y="184" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">One action each, checked by the user.</text>
+<text x="62" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">The evidence type sets the weight q:</text>
+<rect x="58" y="209" width="384" height="29" rx="7" fill="#f6f4f8"/>
+<text x="70" y="228" font-family="Consolas, 'Courier New', monospace" font-size="15" fill="#1d1a22">Performed 1.00 · Assisted 0.70</text>
+<rect x="58" y="245" width="384" height="29" rx="7" fill="#f6f4f8"/>
+<text x="70" y="264" font-family="Consolas, 'Courier New', monospace" font-size="15" fill="#1d1a22">Supervisory 0.80 · Unverified: none</text>
+<rect x="52" y="300" width="396" height="58" rx="9" fill="#f3ebfa"/>
+<text x="64" y="326" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" fill="#3b1a5e" font-weight="600">Example: 10 scored statements</text>
+<text x="64" y="347" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" fill="#3b1a5e">8 Performed, 1 Assisted, 1 Supervisory</text>
+<rect x="490" y="110" width="420" height="260" rx="16" fill="#ffffff" stroke="#d6cce3" stroke-width="1.5"/>
+<circle cx="524" cy="144" r="15" fill="#7b2cbf"/>
+<text x="524" y="149.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">2</text>
+<text x="550" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#1d1a22">Match score m</text>
+<text x="512" y="184" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">Each statement against each O*NET task,</text>
+<text x="512" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">directly or through a work activity (DWA):</text>
+<rect x="508" y="209" width="384" height="29" rx="7" fill="#f6f4f8"/>
+<text x="520" y="228" font-family="Consolas, 'Courier New', monospace" font-size="15" fill="#1d1a22">m = max(Direct, α × DWA)</text>
+<text x="512" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">Calibrated 0 to 1. Only Verified matches</text>
+<text x="512" y="286" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">(m ≥ T_VERIFIED) can be scored.</text>
+<rect x="502" y="300" width="396" height="58" rx="9" fill="#f3ebfa"/>
+<text x="514" y="326" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" fill="#3b1a5e" font-weight="600">Example, task 21664:</text>
+<text x="514" y="347" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" fill="#3b1a5e">max(0.52, 0.85 × 0.80) = 0.68</text>
+<rect x="940" y="110" width="420" height="260" rx="16" fill="#ffffff" stroke="#d6cce3" stroke-width="1.5"/>
+<circle cx="974" cy="144" r="15" fill="#7b2cbf"/>
+<text x="974" y="149.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">3</text>
+<text x="1000" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#1d1a22">Pass 1: assign to Core tasks</text>
+<text x="962" y="184" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">One statement to one Core task, choosing the</text>
+<text x="962" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">set with the highest total of w × q × m.</text>
+<text x="962" y="228" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">w = O*NET importance of the task (1 to 5).</text>
+<text x="962" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">X = Core tasks matched; N = all Core tasks.</text>
+<rect x="952" y="300" width="396" height="58" rx="9" fill="#f3ebfa"/>
+<text x="964" y="326" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" fill="#3b1a5e" font-weight="600">Example: X = 6 of N = 11</text>
+<text x="964" y="347" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" fill="#3b1a5e">Σ(w × q × m) = 16.6935 · Σ(q × m) = 4.416</text>
+<rect x="40" y="410" width="420" height="270" rx="16" fill="#ffffff" stroke="#d6cce3" stroke-width="1.5"/>
+<circle cx="74" cy="444" r="15" fill="#7b2cbf"/>
+<text x="74" y="449.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">4</text>
+<text x="100" y="450" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#1d1a22">C · Task Coverage</text>
+<text x="62" y="484" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">How much of the occupation&#x27;s core work</text>
+<text x="62" y="506" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">your CV shows, weighted by importance.</text>
+<rect x="58" y="509" width="384" height="29" rx="7" fill="#f6f4f8"/>
+<text x="70" y="528" font-family="Consolas, 'Courier New', monospace" font-size="15" fill="#1d1a22">C = Σ(w × q × m) / Σw</text>
+<text x="62" y="564" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">Σw: importance of all its rated Core tasks.</text>
+<rect x="52" y="610" width="396" height="58" rx="9" fill="#f3ebfa"/>
+<text x="64" y="636" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" fill="#3b1a5e" font-weight="600">Example:</text>
+<text x="64" y="657" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" fill="#3b1a5e">C = 16.6935 / 40.13 = 0.416</text>
+<rect x="490" y="410" width="420" height="270" rx="16" fill="#ffffff" stroke="#d6cce3" stroke-width="1.5"/>
+<circle cx="524" cy="444" r="15" fill="#7b2cbf"/>
+<text x="524" y="449.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">5</text>
+<text x="550" y="450" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#1d1a22">P · Evidence Alignment</text>
+<text x="512" y="484" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">How much of your scored experience</text>
+<text x="512" y="506" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">belongs to this occupation.</text>
+<rect x="508" y="509" width="384" height="29" rx="7" fill="#f6f4f8"/>
+<text x="520" y="528" font-family="Consolas, 'Courier New', monospace" font-size="15" fill="#1d1a22">P = Σ(q × m) / Σq</text>
+<text x="512" y="564" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">Σq leaves out repeated experience, and</text>
+<text x="512" y="586" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">leading people if no Core task is supervisory.</text>
+<rect x="502" y="610" width="396" height="58" rx="9" fill="#f3ebfa"/>
+<text x="514" y="636" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" fill="#3b1a5e" font-weight="600">Example (Supervisory left out, Σq = 8.70):</text>
+<text x="514" y="657" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" fill="#3b1a5e">P = 4.416 / 8.70 = 0.508</text>
+<rect x="940" y="410" width="420" height="270" rx="16" fill="#ffffff" stroke="#9a90a8" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="962" y="450" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#1d1a22">Never part of the score</text>
+<text x="962" y="484" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">• Matches to Supplemental tasks (Pass 2)</text>
+<text x="962" y="506" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">• Weak matches, below T_VERIFIED</text>
+<text x="962" y="528" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">• Technology and skills gaps</text>
+<text x="962" y="550" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">• Name, gender, age, nationality, photo</text>
+<text x="962" y="572" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">• Unverified statements</text>
+<text x="962" y="594" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">Each statement counts once per occupation.</text>
+<rect x="40" y="720" width="420" height="240" rx="16" fill="#ffffff" stroke="#d6cce3" stroke-width="1.5"/>
+<circle cx="74" cy="754" r="15" fill="#7b2cbf"/>
+<text x="74" y="759.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">6</text>
+<text x="100" y="760" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#1d1a22">Raw Fit F · sets the rank</text>
+<rect x="58" y="775" width="384" height="29" rx="7" fill="#f6f4f8"/>
+<text x="70" y="794" font-family="Consolas, 'Courier New', monospace" font-size="15" fill="#1d1a22">F = 100 × 2PC / (P + C)</text>
+<text x="62" y="830" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">High only when both C and P are high.</text>
+<text x="62" y="852" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">Order: F, then C, then O*NET-SOC code.</text>
+<rect x="52" y="890" width="396" height="58" rx="9" fill="#f3ebfa"/>
+<text x="64" y="916" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" fill="#3b1a5e" font-weight="600">Example:</text>
+<text x="64" y="937" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" fill="#3b1a5e">F = 45.7</text>
+<rect x="490" y="720" width="420" height="240" rx="16" fill="#ffffff" stroke="#d6cce3" stroke-width="1.5"/>
+<circle cx="524" cy="754" r="15" fill="#7b2cbf"/>
+<text x="524" y="759.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">7</text>
+<text x="550" y="760" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#1d1a22">Which occupations are shown</text>
+<text x="512" y="794" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">All 910 rankable occupations are scored.</text>
+<text x="512" y="816" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">Listed only if F ≥ F_SHOW and X ≥ X_MIN.</text>
+<text x="512" y="838" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">Top 5 shown, fewer if fewer qualify.</text>
+<text x="512" y="860" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">None qualify: &quot;No strong match&quot;.</text>
+<rect x="502" y="911" width="396" height="37" rx="9" fill="#f3ebfa"/>
+<text x="514" y="937" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" fill="#3b1a5e" font-weight="600">F_SHOW and X_MIN are not calibrated yet.</text>
+<rect x="940" y="720" width="420" height="240" rx="16" fill="#ffffff" stroke="#d6cce3" stroke-width="1.5"/>
+<circle cx="974" cy="754" r="15" fill="#7b2cbf"/>
+<text x="974" y="759.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#ffffff">8</text>
+<text x="1000" y="760" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#1d1a22">Fit score S · what the user sees</text>
+<rect x="958" y="775" width="384" height="29" rx="7" fill="#f6f4f8"/>
+<text x="970" y="794" font-family="Consolas, 'Courier New', monospace" font-size="15" fill="#1d1a22">S = min(100, 100 × F / F_REF)</text>
+<text x="962" y="830" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">F_REF: Raw Fit of a very good CV for its own</text>
+<text x="962" y="852" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">occupation. One value for everyone, so S</text>
+<text x="962" y="874" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#4f4859">never changes the order. Not set yet.</text>
+<rect x="952" y="911" width="396" height="37" rx="9" fill="#f3ebfa"/>
+<text x="964" y="937" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" fill="#3b1a5e" font-weight="600">With an example F_REF of 70: S = 65</text>
+<path d="M463 240.0 H484" fill="none" stroke="#7b2cbf" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M913 240.0 H934" fill="none" stroke="#7b2cbf" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M1150.0 373 V390.0 H250.0 V404" fill="none" stroke="#7b2cbf" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M700.0 390.0 V404" fill="none" stroke="#7b2cbf" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M250.0 683 V714" fill="none" stroke="#7b2cbf" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M700.0 683 V700.0 H310.0 V714" fill="none" stroke="#7b2cbf" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M463 840.0 H484" fill="none" stroke="#7b2cbf" stroke-width="2.5" marker-end="url(#a)"/>
+<path d="M913 840.0 H934" fill="none" stroke="#7b2cbf" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="40" y="994" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#4f4859">The Fit score is not a chance of being hired (MSG-11). Rules: docs/decisions.md sections 3 to 6; FRD v0.2 RL-07 to RL-24.</text>
+<text x="40" y="1016" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#4f4859">Example: O*NET task data is real; the statements, match scores, α = 0.85 and F_REF = 70 are invented. Placeholders until calibrated: α, T_VERIFIED, F_SHOW, X_MIN, F_REF.</text>
+</svg>
